@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Montra – Keuangan Mahasiswa</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- =================== ONBOARDING =================== -->
+  <div id="onboarding" class="onboarding-screen">
+    <div class="onboarding-inner">
+      <div class="ob-logo">
+        <div class="ob-logo-icon">M</div>
+        <span class="ob-logo-text">montra</span>
+      </div>
+
+      <div class="ob-content">
+        <h1 class="ob-title">Welcome to Montra 👋</h1>
+        <p class="ob-desc">Kelola keuangan mahasiswa dengan lebih cerdas dan teratur.</p>
+
+        <div class="ob-features">
+          <div class="ob-feat-item">
+            <span class="ob-feat-icon">📊</span>
+            <span>Catat pemasukan & pengeluaran</span>
+          </div>
+          <div class="ob-feat-item">
+            <span class="ob-feat-icon">🎯</span>
+            <span>Atur budget tiap kategori</span>
+          </div>
+          <div class="ob-feat-item">
+            <span class="ob-feat-icon">📈</span>
+            <span>Lihat grafik keuangan bulanan</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ob-form">
+        <label class="ob-label">Siapa namamu?</label>
+        <input
+          type="text"
+          id="inputNama"
+          class="ob-input"
+          placeholder="Contoh: Febri, Reza, Ayu..."
+          maxlength="30"
+        />
+        <button id="btnMulai" class="ob-btn">Mulai Gunakan Montra</button>
+        <p class="ob-note">Data tersimpan di perangkatmu saja 🔒</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================== MAIN APP =================== -->
+  <div id="mainApp" class="main-app hidden">
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-small">M</div>
+        <span class="logo-name">montra</span>
+      </div>
+      <div class="header-right">
+        <button id="btnDarkMode" class="btn-icon" title="Ganti tema">
+          <span id="darkModeIcon">🌙</span>
+        </button>
+        <button id="btnLogout" class="btn-icon" title="Ganti nama">
+          <span>⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Page Container -->
+    <div class="page-container">
+
+      <!-- ===== PAGE: HOME ===== -->
+      <div id="page-home" class="page active">
+
+        <!-- Greeting Card -->
+        <div class="greeting-card">
+          <div class="greeting-top">
+            <div>
+              <p class="greeting-sub" id="greetText">Selamat datang kembali</p>
+              <h2 class="greeting-name" id="greetName">User 👋</h2>
+            </div>
+            <div class="greeting-date" id="greetDate"></div>
+          </div>
+
+          <!-- Balance -->
+          <div class="balance-section">
+            <p class="balance-label">Total Saldo</p>
+            <h1 class="balance-amount" id="totalSaldo">Rp 0</h1>
+          </div>
+
+          <!-- Income / Expense pills -->
+          <div class="balance-pills">
+            <div class="pill pill-in">
+              <span class="pill-icon">↑</span>
+              <div>
+                <p class="pill-label">Pemasukan</p>
+                <p class="pill-val" id="totalPemasukan">Rp 0</p>
+              </div>
+            </div>
+            <div class="pill pill-out">
+              <span class="pill-icon">↓</span>
+              <div>
+                <p class="pill-label">Pengeluaran</p>
+                <p class="pill-val" id="totalPengeluaran">Rp 0</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Analysis -->
+        <div class="section-header">
+          <span>Analisis Keuangan</span>
+        </div>
+        <div id="analisisContainer" class="analysis-box">
+          <p class="analysis-empty">Belum ada transaksi. Yuk mulai catat! 💰</p>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="section-header">
+          <span>Transaksi Terakhir</span>
+          <button class="link-btn" onclick="switchPage('history')">Lihat semua</button>
+        </div>
+        <div id="recentList" class="transaction-list">
+          <div class="empty-state">
+            <span class="empty-icon">💸</span>
+            <p>Belum ada transaksi nih</p>
+            <small>Tap tombol + untuk mulai mencatat</small>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== PAGE: ADD TRANSACTION ===== -->
+      <div id="page-add" class="page">
+        <div class="page-title">Tambah Transaksi</div>
+
+        <div class="form-card">
+          <!-- Jenis toggle -->
+          <div class="jenis-toggle">
+            <button id="btnPemasukan" class="toggle-btn active" onclick="setJenis('pemasukan')">
+              ↑ Pemasukan
+            </button>
+            <button id="btnPengeluaran" class="toggle-btn" onclick="setJenis('pengeluaran')">
+              ↓ Pengeluaran
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label>Nama Transaksi</label>
+            <input type="text" id="namaTrx" placeholder="Contoh: Transfer mama, Makan siang..." />
+          </div>
+
+          <div class="form-group">
+            <label>Nominal (Rp)</label>
+            <input type="number" id="nominalTrx" placeholder="Contoh: 50000" min="0" />
+          </div>
+
+          <div class="form-group">
+            <label>Kategori</label>
+            <select id="kategoriTrx">
+              <option value="Makan">🍔 Makan</option>
+              <option value="Kos">🏠 Kos</option>
+              <option value="Transportasi">🚗 Transportasi</option>
+              <option value="Kuota">📶 Kuota/Internet</option>
+              <option value="Kuliah">📚 Kuliah</option>
+              <option value="Nongkrong">☕ Nongkrong</option>
+              <option value="Tabungan">🐷 Tabungan</option>
+              <option value="Lainnya">📦 Lainnya</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Tanggal</label>
+            <input type="datetime-local" id="tanggalTrx" />
+          </div>
+
+          <button id="btnTambah" class="btn-primary" onclick="tambahTransaksi()">
+            + Tambah Transaksi
+          </button>
+        </div>
+      </div>
+
+      <!-- ===== PAGE: HISTORY ===== -->
+      <div id="page-history" class="page">
+        <div class="page-title">Riwayat Transaksi</div>
+
+        <!-- Filter -->
+        <div class="filter-scroll">
+          <button class="filter-chip active" onclick="filterTrx('semua', this)">Semua</button>
+          <button class="filter-chip" onclick="filterTrx('pemasukan', this)">Pemasukan</button>
+          <button class="filter-chip" onclick="filterTrx('pengeluaran', this)">Pengeluaran</button>
+          <button class="filter-chip" onclick="filterTrx('Makan', this)">🍔 Makan</button>
+          <button class="filter-chip" onclick="filterTrx('Kos', this)">🏠 Kos</button>
+          <button class="filter-chip" onclick="filterTrx('Transportasi', this)">🚗 Transport</button>
+          <button class="filter-chip" onclick="filterTrx('Kuliah', this)">📚 Kuliah</button>
+          <button class="filter-chip" onclick="filterTrx('Kuota', this)">📶 Kuota</button>
+          <button class="filter-chip" onclick="filterTrx('Nongkrong', this)">☕ Nongkrong</button>
+          <button class="filter-chip" onclick="filterTrx('Tabungan', this)">🐷 Tabungan</button>
+        </div>
+
+        <!-- Export -->
+        <div class="export-row">
+          <button class="btn-export" onclick="exportJSON()">📄 Export JSON</button>
+          <button class="btn-export" onclick="exportTXT()">📝 Export TXT</button>
+        </div>
+
+        <div id="historyList" class="transaction-list">
+          <div class="empty-state">
+            <span class="empty-icon">📋</span>
+            <p>Belum ada transaksi</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PAGE: BUDGET ===== -->
+      <div id="page-budget" class="page">
+        <div class="page-title">Budget Bulanan</div>
+
+        <!-- Set Budget Form -->
+        <div class="form-card">
+          <p class="form-subtitle">Atur budget tiap kategori biar nggak boncos 😤</p>
+          <div class="budget-form-grid" id="budgetFormGrid">
+            <!-- di-generate sama JS -->
+          </div>
+          <button class="btn-primary" onclick="saveBudget()">💾 Simpan Budget</button>
+        </div>
+
+        <!-- Budget Progress -->
+        <div class="section-header"><span>Progress Bulan Ini</span></div>
+        <div id="budgetProgressList" class="budget-list">
+          <!-- di-generate sama JS -->
+        </div>
+      </div>
+
+      <!-- ===== PAGE: CHART ===== -->
+      <div id="page-chart" class="page">
+        <div class="page-title">Grafik Keuangan</div>
+
+        <div class="chart-toggle">
+          <button class="chart-tab active" onclick="switchChart('bar', this)">Pemasukan vs Pengeluaran</button>
+          <button class="chart-tab" onclick="switchChart('line', this)">Tren Saldo</button>
+        </div>
+
+        <div class="chart-card">
+          <canvas id="mainChart"></canvas>
+        </div>
+
+        <!-- Pie Chart -->
+        <div class="section-header"><span>Pengeluaran per Kategori</span></div>
+        <div class="chart-card">
+          <canvas id="pieChart"></canvas>
+        </div>
+      </div>
+
+    </div><!-- end page-container -->
+
+    <!-- ===== BOTTOM NAV ===== -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" onclick="switchPage('home')" id="nav-home">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Home</span>
+      </button>
+      <button class="nav-item" onclick="switchPage('history')" id="nav-history">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">Riwayat</span>
+      </button>
+      <button class="nav-fab" onclick="switchPage('add')">
+        <span>+</span>
+      </button>
+      <button class="nav-item" onclick="switchPage('budget')" id="nav-budget">
+        <span class="nav-icon">🎯</span>
+        <span class="nav-label">Budget</span>
+      </button>
+      <button class="nav-item" onclick="switchPage('chart')" id="nav-chart">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Grafik</span>
+      </button>
+    </nav>
+
+  </div><!-- end mainApp -->
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
